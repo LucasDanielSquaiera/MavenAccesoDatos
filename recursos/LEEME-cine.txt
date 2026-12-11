@@ -1,0 +1,39 @@
+Material del cuaderno 0 del bloque 2 — Cines Mirador
+====================================================
+
+cine.sql                   Crea las seis tablas y los datos de ejemplo.
+cine-rutinas.sql           Crea la función y el procedimiento de la sección 10.
+cine.properties.plantilla  Plantilla de configuración del programa.
+
+1. Crear los dos usuarios y la base (una sola vez, como superusuario)
+---------------------------------------------------------------------
+   Linux:   sudo -u postgres psql
+   Windows: psql -U postgres
+
+   CREATE ROLE admin_cine LOGIN PASSWORD 'clave-admin-cine';
+   CREATE ROLE app_cine   LOGIN PASSWORD 'clave-app-cine';
+   CREATE DATABASE cine OWNER admin_cine ENCODING 'UTF8';
+
+   admin_cine es el dueño de la base: carga y recarga los guiones.
+   app_cine es el usuario del programa Java. Empieza SIN privilegios
+   sobre las tablas; se los concedes en el ejercicio 6.
+   Las contraseñas son de ejemplo: pon las tuyas.
+
+2. Cargar la base (y recargarla cuando haga falta)
+--------------------------------------------------
+   psql -h localhost -U admin_cine -d cine -f cine.sql
+
+   El guion borra y recrea las tablas: deja la base como al principio.
+   Los ejercicios 37, 52, 53, 59, 60, 61 y 64 piden recargarla antes.
+
+3. Cargar las rutinas (antes del ejercicio 64)
+----------------------------------------------
+   psql -h localhost -U admin_cine -d cine -f cine-rutinas.sql
+
+   Recargar cine.sql no las borra.
+
+4. Configurar el programa
+-------------------------
+   Copia cine.properties.plantilla como cine.properties en la raíz del
+   proyecto de Eclipse y pon la contraseña de app_cine.
+   cine.properties NO se sube a ningún repositorio.
