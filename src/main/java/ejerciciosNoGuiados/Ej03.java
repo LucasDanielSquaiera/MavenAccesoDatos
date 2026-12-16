@@ -1,66 +1,61 @@
 package ejerciciosNoGuiados;
 
 import java.sql.Connection;
-
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 
 import conexionBD.Bd;
 
 public class Ej03 {
 	
+	record Producto(String referencia, String nombre, String tipo, Double precio,
+			int stock, int StockMinimo, String descripcion) {}
 	
-	public static void main(String[] args) {
+	public static void main(String[] args) throws SQLException {
+	
+		ArrayList<Producto> listaProductos = new ArrayList<>();
 		
-		String url = "jdbc:postgresql://localhost:5432/rodadura";
-		String sql = "SELECT * FROM producto WHERE referencia = 'BIC-MTB-04'";
-		
-		
-		try(Connection conn = Bd.conexion();
-		PreparedStatement ps = 
-		conn.prepareStatement("INSERT INTO producto (referencia,nombre,tipo,precio,stock,stock_minimo,descripcion) "
-			+ "VALUES(?,?,?,?,?,?,?)", Statement.RETURN_GENERATED_KEYS)){
-			
-			ps.setString(1, "BIC-MTB-04");
-			ps.setString(2, "Bicicleta montaña Radial 29");
-			ps.setString(3, "Talla L");
-			ps.setDouble(4, 450.0);
-			ps.setInt(5, 5);
-			ps.setInt(6, 2);
-			ps.setString(7, "sí");
-			
-			int filas = ps.executeUpdate();
-			System.out.println("Productos añadidos: " + filas);
-			
-			Statement consulta = conn.createStatement();
-			ResultSet rs = consulta.executeQuery(sql);
-			
-			
-			while(rs.next()) {
-				String referencia = rs.getString("referencia");
-				String nombre = rs.getString("nombre");
-				String tipo = rs.getString("tipo");
-				Double precio = rs.getDouble("precio");
-				int	stock = rs.getInt("stock");
-				int stockM = rs.getInt("stock_minimo");
-				String descripcion = rs.getString("descripcion");
-				
-				System.out.println("Detalle de inserción: \n"
-						+ referencia+"\n"+nombre+"\n"+tipo+"\n"+precio+"\n"
-						+stock+"\n"+stockM+"\n"+descripcion);
-				
-			}
-			
-		} catch (SQLException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+		//Generación de productos
+		for(int i = 1; i<= 3; i++) {
+			listaProductos.add(new Producto(
+				"P-00"+i,"Producto "+i,"De prueba",
+					20.50, 4, 1,"Inserciones de prueba")); 
 		}
-	
-		/* Escribe un método que inserte un producto nuevo con una sentencia parametrizada y devuelva la 
-referencia autogenerada que le ha puesto la base. Pruébalo insertando tres productos y mostrando 
-sus referencias. */
-		
+			
+		for(Producto p : listaProductos) {
+			insertarProducto(p);
+		}
 	}
+	
+	
+	public static void insertarProducto(Producto p) throws SQLException {
+		
+		String sql = "INSERT INTO producto (referencia, nombre, tipo, precio, stock, stock_minimo, descripcion)"
+				+ " VALUES (?,?,?,?,?,?,?)";
+		
+		try (Connection con = Bd.conexion();
+			PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)){
+			
+			ps.setString(1, p.referencia);
+			ps.setString(2, p.nombre);
+			ps.setString(3, p.tipo);
+			ps.setDouble(4, p.precio);
+			ps.setInt(5, p.stock);
+			ps.setInt(6, p.StockMinimo);
+			ps.setString(7, p.descripcion);
+			
+			System.out.println("Líneas insertadas: "+ps.executeUpdate());
+			
+			try(ResultSet rs = ps.getGeneratedKeys()){
+				rs.next();
+				int id = rs.getInt("id"); // se le puede colocar el índice de consulta pero comienza en 1
+				System.out.println("ID generado: "+ id);
+			}		
+		}
+	}
+	
+	
 }
